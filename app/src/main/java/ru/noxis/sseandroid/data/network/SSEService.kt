@@ -1,7 +1,12 @@
 package ru.noxis.sseandroid.data.network
 
 import android.util.Log
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -30,6 +35,7 @@ class SSEService {
     var customers = emptyList<Customer>()
 
 
+    @OptIn(DelicateCoroutinesApi::class)
     private var sseEventSourceListener = object : EventSourceListener() {
 
         override fun onEvent(eventSource: EventSource, id: String?, type: String?, data: String) {
@@ -54,7 +60,12 @@ class SSEService {
 
         override fun onFailure(eventSource: EventSource, t: Throwable?, response: Response?) {
             super.onFailure(eventSource, t, response)
-            Log.i("alitest", "onFailure: ${t?.message}")
+            Log.i("alitest: $eventSource", "onFailure: ${t?.message}")
+            //todo test
+            GlobalScope.launch {
+                delay(2000)
+                initEventSource()
+            }
         }
     }
 
@@ -71,7 +82,7 @@ class SSEService {
     }
 
     companion object {
-        private const val GET_MESSAGES_URL = "http://0.0.0.0:8080/events"
+        private const val GET_MESSAGES_URL = "http://192.168.0.104:8085/json"
         private const val POST_MESSAGE_URL = "http://192.168.0.21:3000/messages"
     }
 }
